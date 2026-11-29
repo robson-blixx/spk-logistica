@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minha rota · SPK Logística</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#182942;font:16px/1.5 system-ui}header{background:#112342;color:white;padding:16px max(18px,calc((100vw - 620px)/2));font-weight:750}main{max-width:660px;margin:auto;padding:20px}section,details{background:white;border:1px solid #d3deeb;border-radius:14px;padding:15px;margin:10px 0}h1,h2,h3,p{margin:6px 0}h2{font-size:19px;margin-top:22px}a,button{display:inline-block;padding:9px 12px;margin:5px 5px 0 0;border:1px solid #c5d5e7;border-radius:8px;color:#1648a9;background:white;font:inherit;cursor:pointer}.primary{color:white;background:#1649db}progress,input,textarea,select{width:100%}summary{cursor:pointer;font-weight:650}label{display:block;margin:10px 0}textarea,select{font:inherit;padding:7px}img{max-width:100%;max-height:220px}small{color:#4c607a}</style><header>SPK Logística · Minha rota</header><main id="app"></main><script>
+const app=document.querySelector('main');
+function el(tag,text,parent=app){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;parent.append(n);return n}
+function action(parent,title,fn){const b=el('button',title,parent);b.onclick=fn;return b}
+function gps(parent,address){const a=el('a','Abrir no GPS',parent);a.href='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(address);a.target='_blank';a.rel='noopener'}
+let route,state,key;
+function persist(next){try{localStorage.setItem(key,JSON.stringify(next));state=next;draw()}catch{alert('Não foi possível salvar neste navegador. Libere espaço e tente novamente.');}}
+function card(parent,s,i,expanded){
+ const box=el(expanded?'section':'details',undefined,parent);
+ el(expanded?'h3':'summary',(i+1)+'. '+(s.client||s.address),box);el('p',s.address,box);
+ if(s.note)el('p',s.note,box);gps(box,s.address);
+ const entry=state[i]||{};
+ if(entry.photo){const image=el('img',undefined,box);image.src=entry.photo;image.alt='Evidência da coleta';}
+ if(entry.result){el('p',[entry.result,entry.note].filter(Boolean).join(' · '),box);action(box,'Reabrir coleta',()=>persist({...state,[i]:{photo:entry.photo}}));return}
+ const done=action(box,'Confirmar coleta',()=>{if(confirm('Confirmar esta coleta?'))persist({...state,[i]:{...entry,result:'Coletada'}})});done.className='primary';
+ const issue=el('details',undefined,box);el('summary','Registrar ocorrência',issue);
+ const select=el('select',undefined,issue);select.setAttribute('aria-label','Motivo');for(const v of ['Local fechado','Material indisponível','Endereço incorreto','Outro motivo'])el('option',v,select);
+ const label=el('label','Observação',issue), note=el('textarea',undefined,label);
+ action(issue,'Salvar ocorrência',()=>persist({...state,[i]:{...entry,result:select.value,note:note.value}}));
+ const photo=el('label','Anexar foto da coleta',box),input=el('input',undefined,photo);input.type='file';input.accept='image/*';
+ input.onchange=async()=>{const file=input.files[0];if(!file)return;try{const bitmap=await createImageBitmap(file);const ratio=Math.min(1,800/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();persist({...state,[i]:{...state[i],photo:canvas.toDataURL('image/jpeg',.65)}})}catch{alert('Não foi possível ler a foto. Tente uma imagem JPEG.')}};
+}
+function draw(){app.replaceChildren();el('h1',route.name);el('p','Motorista · '+route.driver);el('p','Saída · '+route.start);
+ const done=route.stops.filter((s,i)=>state[i]?.result).length;
+ const progress=el('section');el('strong',done+' de '+route.stops.length+' paradas finalizadas',progress);const bar=el('progress',undefined,progress);bar.max=route.stops.length;bar.value=done;
+ const first=route.stops.findIndex((s,i)=>!state[i]?.result);
+ el('h2',first<0?'Rota finalizada':'Próxima coleta');if(first>=0)card(app,route.stops[first],first,true);
+ el('h2','Demais coletas pendentes');let pending=0;route.stops.forEach((s,i)=>{if(i!==first&&!state[i]?.result){card(app,s,i,false);pending++}});if(!pending)el('p','Nenhuma outra coleta pendente.');
+ if(route.end){el('h2','Destino final');const box=el('section');el('p',route.end,box);gps(box,route.end)}
+ el('h2','Finalizadas');route.stops.forEach((s,i)=>{if(state[i]?.result)card(app,s,i,false)});if(!done)el('p','Nenhuma coleta finalizada.');
+ el('small','As baixas, ocorrências e fotos ficam salvas neste navegador. A torre não recebe atualizações desta versão.');
+}
+try{const fragment=location.hash.slice(1);route=JSON.parse(decodeURIComponent(fragment));if(!Array.isArray(route.stops)||!route.stops.length||!route.stops.every(s=>typeof s.address==='string'))throw Error();key='spk-driver:'+route.version;state=JSON.parse(localStorage.getItem(key)||'{}');draw()}catch{app.replaceChildren();el('h1','Link de rota indisponível');el('p','Abra o link completo enviado pela operação.')}
+</script></html>

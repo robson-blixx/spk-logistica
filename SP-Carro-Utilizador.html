@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPK Logística</title>
+<style>
+:root{font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#172842;background:#f1f5fa;--blue:#1649db;--line:#dbe4ef;--muted:#53647d;--navy:#112342}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a,input,textarea,select{outline-offset:3px}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;color:var(--navy);padding:9px 13px;font-weight:650}button:hover{border-color:var(--blue);color:var(--blue)}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{color:white;background:#123bb0}.shell{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:100vh}aside{background:var(--navy);color:#e9f1ff;padding:28px 18px}.brand{display:flex;gap:12px;align-items:center;font-size:1.1rem;font-weight:750}.mark{background:#3165fb;border-radius:12px;padding:10px;color:white}.nav{margin:44px 0 18px;color:#c0d0ec;font-size:.9rem;font-weight:650}.routes{display:grid;gap:8px}.route{width:100%;text-align:left;background:#1a3053;color:white;border-color:#355074}.route:hover,.route[aria-current=true]{background:#254d9d;border-color:#6d9bff;color:white}.new{width:100%;margin-top:16px}.route small{display:block;color:#d0dfff;font-weight:400}main{padding:30px clamp(16px,3.6vw,58px);max-width:1600px;width:100%;margin:auto auto 0;align-self:start;margin-top:0}header,.row,.toolbar,.section-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.section-head{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(1.9rem,3vw,2.65rem);letter-spacing:-.06em}h2{font-size:1.1rem}p,small{color:var(--muted)}.badge{background:#e7efff;color:#204491;border-radius:30px;padding:5px 11px;font-size:.88rem;font-weight:700}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 10px #13254408}.stat{padding:15px 18px}.stat strong{display:block;font-size:1.65rem;letter-spacing:-.04em}.stat span{color:var(--muted);font-size:.9rem}.panel{padding:17px;margin-bottom:14px}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}label{display:grid;gap:5px;font-size:.9rem;font-weight:650}input,select,textarea{width:100%;border:1px solid #c9d6e6;border-radius:8px;padding:8px;color:var(--navy);background:white}textarea{min-height:85px;resize:vertical}details{margin-top:12px}summary{cursor:pointer;font-weight:650}.add{display:grid;gap:8px;margin-top:8px}.note{min-height:1.5em;font-size:.88rem;margin-top:9px}.toolbar{margin-top:12px}.stops{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.stop{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.stop button{padding:4px 7px}.stop small{display:block}.number{display:grid;place-items:center;min-width:27px;height:27px;border-radius:8px;background:#e9f0ff;color:#1745b4;font-weight:750}.map{width:100%;height:285px;display:block;margin:12px 0;border-radius:10px;background:#eaf1fa}.message{margin:10px 0;min-height:175px}a{color:var(--blue);font-weight:700}dialog{border:1px solid var(--line);border-radius:15px;width:min(590px,calc(100% - 26px));padding:20px;color:var(--navy)}dialog::backdrop{background:#101e41a8}dialog .toolbar{justify-content:flex-end}.hint{margin-top:8px;font-size:.86rem}button:disabled{opacity:.48;cursor:default}@media(max-width:1050px){.layout{grid-template-columns:1fr}}@media(max-width:680px){.shell{display:block}aside{padding:15px}.nav{margin:14px 0 8px}.routes{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.stats{gap:7px}.stat{padding:9px}.fields{grid-template-columns:1fr}.stop{grid-template-columns:auto 1fr}.stop .row{grid-column:2}}
+.route-menu{position:relative;margin:0}.route-menu summary{list-style:none;border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:.88rem}.route-menu summary::-webkit-details-marker{display:none}.route-actions{position:absolute;right:0;top:calc(100% + 6px);z-index:2;display:grid;gap:5px;min-width:165px;background:white;border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 20px #13254424}.route-actions button{text-align:left}.danger{color:#a72237}.badge[data-status=cancelled]{background:#fce9ed;color:#8d2035}.layout[hidden]{display:none}
+</style>
+<style>
+#routeLayout{grid-template-columns:minmax(300px,.95fr) minmax(340px,1.35fr);align-items:stretch}
+#routeLayout>.panel{margin:0;min-width:0}
+#routeLayout>.panel:first-child,#routeLayout>.panel:last-child{grid-column:1/-1}
+#routeLayout>.panel:first-child .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+#routeLayout .map{height:clamp(300px,42vh,540px)}
+#routeLayout .stops{max-height:52vh;overflow:auto}
+@media(max-width:1100px){#routeLayout>.panel:first-child .fields{grid-template-columns:1fr 1fr}}
+@media(max-width:920px){#routeLayout{grid-template-columns:minmax(0,1fr)}#routeLayout .stops{max-height:none}}
+@media(max-width:600px){#routeLayout>.panel:first-child .fields{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>.route-pin{background:#1649db;color:white;border:2px solid white;border-radius:15px;text-align:center;line-height:26px;font-weight:700;box-shadow:0 2px 6px #11234266}.map{z-index:0}</style><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"></head>
+<body><div class="shell">
+<aside><div class="brand"><span class="mark" aria-hidden="true">SP</span>SPK Logística</div><div class="nav">Rotas da operação</div><nav class="routes" id="routes" aria-label="Rotas"></nav><button class="new primary" id="newRoute">+ Nova rota</button></aside>
+<main>
+<header><div><h1>Torre de controle</h1><p>Planejamento de rotas de coleta</p></div><span class="badge">Protótipo local</span></header>
+<section class="stats" aria-label="Resumo da operação"><div class="stat"><span>Rotas cadastradas</span><strong id="total"></strong></div><div class="stat"><span>Paradas planejadas</span><strong id="count"></strong></div><div class="stat"><span>Rotas enviadas</span><strong id="sent"></strong></div></section>
+<section class="panel" id="noRoutes" hidden><h2>Nenhuma rota cadastrada</h2><p>Use Nova rota na barra lateral para planejar suas coletas.</p></section><div class="layout" id="routeLayout"><section class="panel"><div class="section-head"><h2>Configuração da rota</h2><div class="row"><span class="badge" id="status"></span><details id="routeMenu" class="route-menu"><summary>Opções da rota</summary><div class="route-actions"><button id="cancelRoute">Cancelar rota</button><button id="deleteRoute" class="danger">Excluir rota</button></div></details></div></div>
+<div class="fields"><label>Nome da rota<input id="name"></label><label>Motorista<select id="driver"><option value="">Selecionar motorista</option><option>Ana Ribeiro</option><option>Bruno Costa</option><option>Camila Santos</option></select></label><label>Ponto de partida<input id="start" placeholder="Rua, número, cidade e UF"></label><label>Destino final<input id="end" placeholder="Endereço ou deixe em branco para terminar na última coleta"></label></div>
+<div class="toolbar"><button id="importButton">Anexar CSV</button><input id="file" type="file" accept=".csv,text/csv" hidden><button id="sample">Baixar CSV modelo</button><button class="primary" id="optimize">Roteirizar</button><button id="manual">Confirmar ordem manual</button></div>
+<details><summary>Adicionar endereços manualmente</summary><div class="add"><label>Um endereço por linha<textarea id="addresses" placeholder="Rua, número, bairro, cidade e UF"></textarea></label><div><button id="add">Adicionar paradas</button></div></div></details>
+<p class="hint">Informe rua, número, cidade e UF. A busca automática consulta o <a href="https://github.com/komoot/photon" target="_blank" rel="noopener noreferrer">Photon</a>. Use endereços de exemplo neste protótipo.</p><p class="note" id="feedback" role="status"></p></section><section class="panel"><div class="section-head"><h2>Sequência de coletas</h2><span class="badge" id="stopCount"></span></div><ol class="stops" id="stops"></ol><p id="empty" class="hint">Anexe um CSV ou adicione os endereços manualmente.</p></section><section class="panel"><div class="section-head"><h2>Mapa da rota</h2><span class="badge">Mapa de ruas</span></div><div class="map" id="map" aria-label="Mapa de ruas das coletas"></div><p id="tileStatus" role="status"></p><p class="hint" id="mapCaption"></p></section><section class="panel"><h2>Envio ao motorista</h2><button id="previewDriver">Visualizar Minha rota</button><label>Endereço HTTPS da página do motorista<input id="driverBase" type="url" placeholder="https://seu-dominio.com.br/motorista.html"></label><p class="hint">Revise o itinerário antes de abrir o WhatsApp. O envio é feito por você.</p><div class="toolbar"><button class="primary" id="prepare">Preparar WhatsApp</button><button id="confirm" disabled>Confirmar envio</button></div></section></div></main></div>
+<dialog id="dialog"><h2 id="dialogTitle">Mensagem para o motorista</h2><label class="hint">Telefone com DDI e DDD (opcional)<input id="phone" type="tel" placeholder="+55"></label><label>Mensagem<textarea class="message" id="message"></textarea></label><div class="toolbar"><button id="close">Fechar</button><a id="whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a></div></dialog>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script><script>
+'use strict';
+const byId = id => document.getElementById(id);
+const example = {
+ id:'demo', name:'São Paulo · Centro', driver:'Ana Ribeiro', start:'Base Centro — São Paulo',
+ end:'Base Centro — São Paulo', origin:'-23.553, -46.638', destination:'-23.553, -46.638',
+ routed:false, sent:false, stops:[
+ {client:'Coleta República', address:'Praça da República, 53, São Paulo - SP', lat:-23.544, lng:-46.643},
+ {client:'Coleta Liberdade', address:'Rua Galvão Bueno, 101, São Paulo - SP', lat:-23.557, lng:-46.634},
+ {client:'Coleta Bela Vista', address:'Rua Treze de Maio, 420, São Paulo - SP', lat:-23.559, lng:-46.645},
+ {client:'Coleta Sé', address:'Praça da Sé, 100, São Paulo - SP', lat:-23.55, lng:-46.633}
+ ]};
+const key='sp-carro-utilizador-v1';
+let routes;
+let storageAvailable=true;
+try { const saved=localStorage.getItem(key); routes=saved ? JSON.parse(saved) : [example]; }
+catch { storageAvailable=false; routes=[example]; }
+if (!Array.isArray(routes)) routes=[example];
+for(const item of routes) if(item.id==='demo') for(const stop of item.stops) if(stop.client?.startsWith('Entrega ')) stop.client=stop.client.replace('Entrega ','Coleta ');
+let active=routes[0]?.id;
+const route=()=>routes.find(item=>item.id===active);
+const fields=['name','driver','start','end'];
+const geocoded=new Map();
+let routing=false;
+const feedback=message=>{byId('feedback').textContent=message;};
+function save(){
+ if(!storageAvailable) return;
+ try{localStorage.setItem(key,JSON.stringify(routes));}
+ catch{storageAvailable=false;}
+}
+function status(item){
+ if(item.cancelled) return 'Cancelada';
+ if(item.sent) return 'Enviada';
+ if(item.routed && item.driver) return 'Atribuída';
+ if(item.routed) return 'Roteirizada';
+ return 'Rascunho';
+}
+function refresh(){
+ const item=route();
+ byId('total').textContent=routes.length;
+ byId('count').textContent=routes.filter(next=>!next.cancelled).reduce((sum,next)=>sum+next.stops.length,0);
+ byId('sent').textContent=routes.filter(next=>next.sent&&!next.cancelled).length;
+ byId('routes').replaceChildren();
+ for(const next of routes){
+  const button=document.createElement('button');
+  button.className='route';
+  button.setAttribute('aria-current',String(next.id===active));
+  button.textContent=next.name.trim() || 'Rota sem nome';
+  const detail=document.createElement('small');
+  detail.textContent=next.stops.length+' paradas · '+status(next);
+  button.append(detail);
+  button.onclick=()=>{active=next.id; load();};
+  byId('routes').append(button);
+ }
+
+ byId('routeLayout').hidden=!item;
+ byId('noRoutes').hidden=Boolean(item);
+ if(!item) return;
+ const cancelled=Boolean(item.cancelled);
+ byId('status').textContent=status(item);
+ byId('status').setAttribute('data-status',cancelled?'cancelled':'active');
+ byId('cancelRoute').textContent=cancelled?'Reativar rota':'Cancelar rota';
+ for(const id of [...fields,'importButton','addresses','add','manual','prepare']) byId(id).disabled=cancelled;
+ byId('optimize').disabled=cancelled||routing;
+ byId('stopCount').textContent=item.stops.length+(item.stops.length===1?' parada':' paradas');
+ byId('confirm').disabled=cancelled||!item.routed||!item.driver||item.sent;
+ byId('empty').hidden=item.stops.length>0;
+ byId('stops').replaceChildren();
+ item.stops.forEach((stop,index)=>{
+  const li=document.createElement('li'); li.className='stop';
+  const number=document.createElement('span'); number.className='number'; number.textContent=index+1;
+  const description=document.createElement('div');
+  description.textContent=stop.address;
+  const details=document.createElement('small');
+  details.textContent=[stop.client,stop.note,hasPoint(stop)?'Endereço localizado':'Localização pendente'].filter(Boolean).join(' · ');
+  description.append(details);
+  const controls=document.createElement('div'); controls.className='row';
+  for(const [label,title,offset] of [['↑','Subir',-1],['↓','Descer',1],['Editar','Editar',null],['×','Remover',0]]){
+   const button=document.createElement('button'); button.textContent=label;
+   button.setAttribute('aria-label',title+' parada '+(index+1));
+   button.disabled=cancelled||Boolean(offset && !item.stops[index+offset]);
+   button.onclick=()=>{
+    if(offset===null){
+     const address=window.prompt('Endereço da coleta',stop.address)?.trim();
+     if(!address || address===stop.address)return;
+     stop.address=address;delete stop.lat;delete stop.lng;item.routed=false;
+    }else if(offset===0){item.stops.splice(index,1); item.routed=false;}
+    else [item.stops[index],item.stops[index+offset]]=[item.stops[index+offset],item.stops[index]];
+    item.sent=false; save(); refresh(); feedback(offset===null?'Endereço atualizado.':offset?'Ordem atualizada.':'Parada removida.');
+   };
+   controls.append(button);
+  }
+  li.append(number,description,controls); byId('stops').append(li);
+ });
+ draw();
+}
+function load(){
+ for(const field of fields) byId(field).value=route()?.[field] ?? '';
+ byId('routeMenu').open=false;
+ byId('addresses').value='';
+ feedback(storageAvailable?'':'O navegador está bloqueando o armazenamento local.');
+ refresh();
+}
+for(const field of fields) byId(field).addEventListener('input',()=>{
+ const item=route(); item[field]=byId(field).value;
+ if(field==='start'){item.origin='';item.routed=false;}
+ if(field==='end'){item.destination='';item.routed=false;}
+ item.sent=false; save(); refresh();
+});
+byId('cancelRoute').onclick=()=>{
+ const item=route();
+ if(!item) return;
+ item.cancelled=!item.cancelled;
+ byId('routeMenu').open=false;
+ save();refresh();
+ feedback(item.cancelled?'Rota cancelada. O histórico permanece disponível.':'Rota reativada.');
+};
+byId('deleteRoute').onclick=()=>{
+ const item=route();
+ if(!item || !window.confirm('Excluir a rota “'+(item.name.trim()||'Rota sem nome')+'” e todas as suas paradas?')) return;
+ const index=routes.indexOf(item);
+ routes.splice(index,1);
+ active=(routes[index]||routes[index-1])?.id;
+ save();load();
+ if(active) feedback('Rota excluída.');
+ else byId('newRoute').focus();
+};
+byId('newRoute').onclick=()=>{
+ active=globalThis.crypto?.randomUUID?.() || String(Date.now());
+ routes.push({id:active,name:'Nova rota',driver:'',start:'',end:'',origin:'',destination:'',routed:false,sent:false,stops:[]});
+ save(); load(); byId('name').focus(); byId('name').select();
+};
+function addStops(stops){
+ const item=route();
+ item.stops.push(...stops); item.routed=false; item.sent=false; save(); refresh();
+}
+byId('add').onclick=()=>{
+ const addresses=byId('addresses').value.split(/\r?\n/).map(address=>address.trim()).filter(Boolean);
+ if(!addresses.length){feedback('Informe pelo menos um endereço.');return;}
+ addStops(addresses.map(address=>({address}))); byId('addresses').value='';
+ feedback(addresses.length+' endereços adicionados.');
+};
+function delimiterFor(text){
+ const first=text.split(/\r?\n/).find(line=>line.trim()) || '';
+ const unquoted=first.replace(/"(?:[^"]|"")*"/g,'');
+ if(unquoted.includes(';')) return ';';
+ if(unquoted.includes('\t')) return '\t';
+ return ',';
+}
+function readCsv(text,delimiter){
+ const rows=[]; let row=[], field='', quoted=false;
+ for(let i=0;i<text.length;i++){
+  const character=text[i];
+  if(character==='"'){
+   if(quoted && text[i+1]==='"'){field+='"';i++;}
+   else quoted=!quoted;
+  }else if(!quoted && (character===delimiter || character==='\n' || character==='\r')){
+   row.push(field.trim()); field='';
+   if(character!==delimiter){
+    if(character==='\r' && text[i+1]==='\n') i++;
+    if(row.some(Boolean)) rows.push(row);
+    row=[];
+   }
+  }else field+=character;
+ }
+ if(quoted) throw Error('O CSV contém uma célula com aspas abertas.');
+ row.push(field.trim());
+ if(row.some(Boolean)) rows.push(row);
+ return rows;
+}
+function readStops(text){
+ const rows=readCsv(text,delimiterFor(text));
+ const header=rows.shift()?.map(value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()) || [];
+ const index=names=>header.findIndex(name=>names.includes(name));
+ const addressIndex=index(['endereco','address']);
+ if(addressIndex<0) throw Error('O CSV precisa ter uma coluna chamada endereço. Você pode baixar o modelo.');
+ const stops=rows.map(row=>({
+  address:row[addressIndex],client:row[index(['cliente','client'])],note:row[index(['observacao','observacoes','nota'])],
+  lat:decimal(row[index(['latitude','lat'])]),lng:decimal(row[index(['longitude','lng','lon'])])
+ }));
+ return [stops.filter(stop=>stop.address),stops.filter(stop=>!stop.address).length];
+}
+byId('importButton').onclick=()=>byId('file').click();
+byId('file').onchange=async event=>{
+ const file=event.target.files[0]; const target=active; event.target.value='';
+ if(!file) return;
+ try{
+  const [stops,missing]=readStops(await file.text());
+  if(target!==active || route()?.cancelled){feedback('A rota mudou durante a leitura. Selecione a rota desejada e anexe o CSV novamente.');return;}
+  if(!stops.length) throw Error('Nenhuma parada com endereço foi encontrada.');
+  addStops(stops);
+  feedback(stops.length+' paradas importadas.'+(missing?' '+missing+' linhas sem endereço foram ignoradas.':''));
+ }catch(error){feedback(error.message);}
+};
+byId('sample').onclick=()=>{
+ const data=['Cliente;Endereço;Observação',...example.stops.map(s=>[s.client,s.address,''].join(';'))].join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF',data],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a'); link.href=url; link.download='modelo-rotas.csv'; link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function decimal(value){return value?.trim()?Number(value.replace(',','.')):NaN;}
+function hasPoint({lat,lng}){return Number.isFinite(lat)&&Math.abs(lat)<=90&&Number.isFinite(lng)&&Math.abs(lng)<=180;}
+function point(value){
+ const parts=value.split(',');
+ if(parts.length!==2) return null;
+ const result={lat:decimal(parts[0]),lng:decimal(parts[1])};
+ return hasPoint(result)?result:null;
+}
+function distance(a,b){
+ const latitude=(a.lat+b.lat)*Math.PI/360;
+ return Math.hypot(a.lat-b.lat,(a.lng-b.lng)*Math.cos(latitude));
+}
+function estimateOrder(stops,origin,destination){
+ const available=[...stops], order=[]; let current=origin || available.shift();
+ if(!origin) order.push(current);
+ while(available.length){
+  let nearest=0;
+  for(let i=1;i<available.length;i++) if(distance(current,available[i])<distance(current,available[nearest])) nearest=i;
+  current=available.splice(nearest,1)[0]; order.push(current);
+ }
+ const start=origin || order[0];
+ const listLength=list=>{
+  let previous=start, total=0;
+  for(const stop of list){total+=distance(previous,stop);previous=stop;}
+  return total+(destination?distance(previous,destination):0);
+ };
+ if(order.length>160) return order;
+ let cost=listLength(order);
+ for(let pass=0;pass<3;pass++){
+  let changed=false;
+  for(let i=origin?0:1;i<order.length-1;i++) for(let j=i+1;j<order.length;j++){
+   const candidate=[...order.slice(0,i),...order.slice(i,j+1).reverse(),...order.slice(j+1)];
+   const candidateCost=listLength(candidate);
+   if(candidateCost+1e-10<cost){order.splice(0,order.length,...candidate);cost=candidateCost;changed=true;}
+  }
+  if(!changed) break;
+ }
+ return order;
+}
+async function locateAddress(address){
+ const key=address.trim().toLowerCase();
+ if(geocoded.has(key)) return geocoded.get(key);
+ const url=new URL('https://photon.komoot.io/api/');
+ url.search=new URLSearchParams({q:address,limit:5,countrycode:'BR'});
+ const response=await fetch(url,{signal:AbortSignal.timeout(8000),referrerPolicy:'no-referrer'});
+ if(!response.ok) throw Error('Busca indisponível.');
+ const data=await response.json();
+ const number=address.match(/,\s*(\d+[a-z]?)\b/i)?.[1]?.toLowerCase();
+ for(const feature of data.features || []){
+  if(number && String(feature.properties?.housenumber || '').toLowerCase()!==number) continue;
+  if(!feature.properties?.street && !feature.properties?.housenumber) continue;
+  const [lng,lat]=feature.geometry?.coordinates || [];
+  if(!hasPoint({lat,lng})) continue;
+  const result={lat,lng};
+  geocoded.set(key,result);
+  return result;
+ }
+ return null;
+}
+function ready(item){
+ if(item.stops.length && item.start.trim()) return true;
+ feedback('Informe o endereço de saída e adicione pelo menos uma coleta.');
+ return false;
+}
+byId('manual').onclick=()=>{
+ const item=route();
+ if(routing || !ready(item)) return;
+ item.routed=true;item.sent=false;save();refresh();
+ feedback('Ordem manual confirmada. Confira os endereços antes de enviar.');
+};
+byId('optimize').onclick=async()=>{
+ const item=route();
+ if(routing || !ready(item)) return;
+ routing=true;
+ const button=byId('optimize');button.disabled=true;
+ const fingerprint=()=>JSON.stringify([item.start,item.end,item.stops]);
+ const initial=fingerprint();
+ const current=()=>active===item.id && !item.cancelled && initial===fingerprint();
+ const stops=item.stops.map(stop=>({...stop}));
+ const sameEnd=item.end.trim().toLowerCase()===item.start.trim().toLowerCase();
+ let origin=point(item.origin), destination=point(item.destination);
+ const pending=[];
+ if(!origin) pending.push([item.start.trim(),'Saída',value=>{origin=value;}]);
+ if(item.end.trim()&&!sameEnd&&!destination) pending.push([item.end.trim(),'Destino final',value=>{destination=value;}]);
+ stops.forEach((stop,index)=>{if(!hasPoint(stop)) pending.push([stop.address,'Coleta '+(index+1),value=>Object.assign(stop,value)]);});
+ const missing=[];
+ let unavailable=false;
+ try{
+  for(const [index,[address,label,apply]] of pending.entries()){
+   if(!current()) return;
+   feedback('Localizando endereço '+(index+1)+' de '+pending.length+'…');
+   try{
+    const location=await locateAddress(address);
+    if(location) apply(location);else missing.push(label);
+   }catch{unavailable=true;break;}
+   if(index+1<pending.length) await new Promise(resolve=>setTimeout(resolve,300));
+  }
+  if(!current()) return;
+  if(sameEnd) destination=origin;
+  item.origin=origin?origin.lat+', '+origin.lng:'';
+  item.destination=destination?destination.lat+', '+destination.lng:'';
+  item.routed=!unavailable && !missing.length;
+  item.sent=false;
+  item.stops=item.routed?estimateOrder(stops,origin,destination):stops;
+  save();refresh();
+  if(unavailable) feedback('A busca online falhou. Tente novamente ou confirme a ordem manual.');
+  else if(missing.length) feedback('Confira número, cidade e UF em: '+missing.join(', ')+'. Você também pode confirmar a ordem manual.');
+  else feedback('Sequência estimada por proximidade em linha reta. Revise antes de enviar.');
+ }finally{routing=false;button.disabled=Boolean(route()?.cancelled);}
+};
+function driverLink(item,base){
+ const payload={version:item.id+'-'+JSON.stringify([item.name,item.driver,item.start,item.end,item.stops.map(s=>[s.client,s.address,s.note])]),name:item.name,driver:item.driver,start:item.start,end:item.end,stops:item.stops.map(({client,address,note})=>({client,address,note}))};
+ // Compact revision identifier keeps the full itinerary out of the storage key.
+ let hash=2166136261;
+ for(const char of payload.version) hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ payload.version=item.id+'-'+(hash>>>0).toString(36);
+ const url=new URL(base);url.hash=encodeURIComponent(JSON.stringify(payload));return url.href;
+}
+function publicDriverBase(){
+ const base=byId('driverBase').value.trim();
+ if(!base)return '';
+ try{const url=new URL(base);return url.protocol==='https:'?url.href:''}catch{return ''}
+}
+byId('driverBase').value=localStorage.getItem('spk-driver-page') || (location.protocol==='https:'?new URL('motorista.html',location.href).href:'');
+byId('driverBase').onchange=()=>{try{localStorage.setItem('spk-driver-page',byId('driverBase').value.trim())}catch{}};
+byId('previewDriver').onclick=()=>{
+ const item=route();if(!item?.stops.length||item.cancelled){feedback('Selecione uma rota ativa com coletas.');return;}
+ window.open(driverLink(item,new URL('motorista.html',location.href)),'_blank','noopener');
+};
+
+function itinerary(item){
+ return [item.name.trim()||'Rota de coletas','Motorista: '+item.driver,'','Saída: '+item.start.trim(),
+  ...item.stops.map((stop,i)=>(i+1)+'. '+[stop.client,stop.address,stop.note].filter(Boolean).join(' — ')),
+  'Destino final: '+(item.end.trim()||item.stops.at(-1).address)].join('\n');
+}
+function updateWhatsApp(){
+ const phone=byId('phone').value.replace(/\D/g,'');
+ byId('whatsapp').href='https://wa.me/'+phone+'?text='+encodeURIComponent(byId('message').value);
+}
+byId('prepare').onclick=()=>{
+ const item=route();
+ if(!item.routed || !item.driver){feedback('Confirme a sequência com Roteirizar e selecione o motorista antes de preparar a mensagem.');return;}
+ const base=publicDriverBase(); if(!base){feedback('Para enviar o link, informe a URL HTTPS onde motorista.html está hospedado. Para testar aqui, use Visualizar Minha rota.');return;} byId('message').value=itinerary(item)+'\n\nMinha rota: '+driverLink(item,base); byId('phone').value=''; updateWhatsApp(); byId('dialog').showModal();
+};
+byId('phone').oninput=updateWhatsApp;
+byId('message').oninput=updateWhatsApp;
+byId('whatsapp').onclick=event=>{
+ const digits=byId('phone').value.replace(/\D/g,'');
+ if(byId('phone').value.trim() && (digits.length<10 || digits.length>15)){event.preventDefault();byId('phone').focus();}
+};
+byId('close').onclick=()=>byId('dialog').close();
+byId('confirm').onclick=()=>{
+ if(window.confirm('Você já enviou a mensagem ao motorista?')){route().sent=true;save();refresh();feedback('Envio registrado.');}
+};
+let streetMap, overlays, lastMapKey='', request;
+function draw(){
+ const item=route(), caption=byId('mapCaption');
+ if(!item) return;
+ if(!window.L){caption.textContent='Conecte-se à internet e recarregue para abrir o mapa.';return;}
+ if(!streetMap){
+  streetMap=L.map('map').setView([-23.55,-46.63],12);
+  try{
+   const base=L.maplibreGL({
+    style:'https://tiles.openfreemap.org/styles/liberty',
+    attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+   }).addTo(streetMap);
+   base.getMaplibreMap().on('error',()=>{byId('tileStatus').textContent='Falha ao carregar a cartografia. Verifique a conexão e recarregue a página.';});
+  }catch{byId('tileStatus').textContent='O mapa de ruas precisa de internet e suporte a WebGL no navegador.';}
+  overlays=L.layerGroup().addTo(streetMap);
+ }
+ streetMap.invalidateSize(false);
+ const stops=item.stops.map((stop,i)=>({...stop,label:String(i+1)}));
+ const origin=point(item.origin), dest=item.end.trim()?(point(item.destination)||(item.end.trim()===item.start.trim()?origin:null)):null;
+ const points=[...(origin?[{...origin,label:'S',address:item.start}]:[]),...stops.filter(hasPoint),...(dest?[{...dest,label:'F',address:item.end}]:[])];
+ const complete=Boolean(origin && stops.length && stops.every(hasPoint) && (!item.end.trim()||dest));
+ const key=JSON.stringify([item.id,points,complete]);
+ if(key===lastMapKey) return;
+ lastMapKey=key;
+ request?.abort();overlays.clearLayers();
+ const groups=new Map();
+ for(const p of points){
+  const id=p.lat+','+p.lng;
+  if(!groups.has(id)) groups.set(id,[]);
+  groups.get(id).push(p);
+ }
+ for(const group of groups.values()){
+  const p=group[0], label=group.map(x=>x.label).join('/');
+  const popup=document.createElement('div');popup.textContent=group.map(x=>x.label+' · '+x.address).join(' | ');
+  L.marker([p.lat,p.lng],{title:label,icon:L.divIcon({className:'route-pin',html:label,iconSize:[34,30],iconAnchor:[17,15]})}).addTo(overlays).bindPopup(popup);
+ }
+ if(points.length) streetMap.fitBounds(points.map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16});
+ if(!complete){caption.textContent='Roteirize para localizar todos os endereços e traçar o percurso pelas ruas.';return;}
+ request=new AbortController();
+ const controller=request;
+ const timer=setTimeout(()=>controller.abort(),15000);
+ caption.textContent='Calculando trajeto de carro…';
+ const coordinates=points.map(p=>p.lng+','+p.lat).join(';');
+ fetch('https://router.project-osrm.org/route/v1/driving/'+coordinates+'?overview=full&geometries=geojson',{signal:controller.signal})
+ .then(async response=>{
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(key!==lastMapKey || controller!==request)return;
+  const trip=data.routes?.[0];
+  if(!trip?.geometry)throw Error();
+  const line=L.geoJSON(trip.geometry,{style:{color:'#1649db',weight:5,opacity:.86}}).addTo(overlays);
+  streetMap.fitBounds(line.getBounds(),{padding:[32,32],maxZoom:16});
+  caption.textContent=(trip.distance/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km · '+Math.round(trip.duration/60)+' min de condução estimada · S = saída · F = chegada';
+ }).catch(()=>{
+  if(key!==lastMapKey || controller!==request)return;
+  lastMapKey='';
+  caption.textContent='Percurso viário indisponível. ';
+  const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.onclick=draw;caption.append(retry);
+ }).finally(()=>clearTimeout(timer));
+}
+new ResizeObserver(()=>streetMap?.invalidateSize(false)).observe(byId('map'));
+load();</script></body></html>
